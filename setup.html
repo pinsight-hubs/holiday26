@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event setup</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f1a3a"><link rel="apple-touch-icon" href="images/app-icon-192.png"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sun:#ff7a59;--gold:#ffc94d;--night:#0f1a3a;--sand:#fff4e0;--ink:#1c2233;--mut:#5e6678;--line:#eadfcb}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--sand);color:var(--ink);font:15px/1.5 "Nunito Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.1}
+.top{background:var(--night);color:#fff;padding:16px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.top h1{font-size:22px}.top p{margin:2px 0 0;color:#cfd5f5;font-size:13px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.b1{background:var(--gold);color:#2a1a00}.b2{background:#fff;color:var(--ink);border:2px solid var(--line)}.b3{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.sm{padding:6px 12px;min-height:32px;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:0;height:calc(100vh - 74px)}
+.edit{overflow:auto;padding:18px 20px 80px;border-right:1px solid var(--line)}
+.prev{position:relative;background:#e9e2d4}.prev iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.prev .bar{position:absolute;top:10px;right:14px;display:flex;gap:6px;z-index:2}
+.tabs{display:none}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);height:auto}.prev{height:80vh}.edit{border:0}.tabs{display:flex;gap:6px;padding:10px 20px;background:#fff;position:sticky;top:74px;z-index:9}.grid[data-tab=edit] .prev,.grid[data-tab=preview] .edit{display:none}}
+.mode{margin-top:12px;border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px}.mode.new{background:#e6f7ef;color:#0c6b4a}.mode.edit{background:#fff1ea;color:#a8361f}
+.ph{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap}.ph img{width:64px;height:48px;object-fit:cover;border-radius:8px;border:2px solid var(--line)}.ph input[type=text]{flex:1;margin:0}
+.start{background:#fff;border-radius:18px;padding:16px;margin-bottom:16px;border:2px solid var(--line)}.start h3{font-size:18px;margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+details.sec{background:#fff;border-radius:18px;margin-bottom:12px;border:2px solid var(--line)}
+details.sec>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:800;font-size:16px;display:flex;justify-content:space-between;gap:10px}
+details.sec>summary:after{content:"+";color:var(--sun);font-size:20px;line-height:1}details.sec[open]>summary:after{content:"–"}
+details.sec>summary small{font-weight:600;color:var(--mut);display:block;font-size:13px}
+.body{padding:0 16px 16px}
+label.f{display:block;margin-top:12px;font-weight:800;font-size:13px}label.f span{display:block;font-weight:600;color:var(--mut);font-size:12px}
+input,textarea,select{width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:9px 11px;margin-top:4px;background:#fffdf8;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--sun)}
+input[type=color]{height:42px;padding:3px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--sun);margin:0}
+textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.item{border:2px dashed var(--line);border-radius:14px;padding:4px 12px 12px;margin-top:12px;position:relative}
+.item .tools{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}.item .tools button{font:inherit;font-size:12px;font-weight:800;background:#f6efe2;border:0;border-radius:8px;padding:4px 9px;cursor:pointer}
+.item .tools .x{background:#ffe5df;color:#b3361f}
+.add{margin-top:12px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:800;font-size:13px}
+.out{background:var(--night);color:#fff;border-radius:18px;padding:16px;margin-top:16px}.out h3{font-size:18px;margin-bottom:6px}.out p{margin:4px 0 10px;color:#cfd5f5;font-size:13px}
+.out code{background:rgba(255,255,255,.12);padding:2px 6px;border-radius:6px}
+.out textarea{background:#0b1430;color:#dfe3ff;border-color:#2b3566;font:12px/1.45 ui-monospace,Menlo,monospace;min-height:150px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}.err{color:#b3361f;font-weight:800}
+#lock{position:fixed;inset:0;z-index:100;background:var(--night);display:grid;place-items:center;padding:20px}#lock .card{background:#fff;border-radius:24px;padding:28px;max-width:380px;width:100%;text-align:center}#lock h2{font-size:26px;margin-bottom:6px}#lock p{color:var(--mut);margin:0 0 14px}#lock a{display:inline-block;margin-top:14px;color:var(--mut);font-weight:700}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;z-index:50}.toast.on{opacity:1}
+</style></head><body>
+
+<div id="lock" hidden><div class="card"><div style="font-size:40px">🔒</div><h2>Organisers only</h2><p>This page is for setting up events. Enter the passcode to continue.</p>
+ <form id="lockForm"><input type="password" id="lockIn" placeholder="Passcode" autocomplete="current-password" aria-label="Passcode"><p class="err" id="lockErr" style="margin:8px 0 0"></p><button class="btn b1" style="width:100%;justify-content:center;margin-top:12px">Unlock</button></form>
+ <a href="index.html">← Back to the event page</a></div></div>
+<header class="top">
+ <div><h1>Event setup</h1><p>Fill in the boxes. The page on the right updates as you type.</p></div>
+ <div class="row"><button class="btn b3 sm" id="installBtn" hidden>📲 Install as app</button><a class="btn b3 sm" href="index.html" target="_blank" rel="noopener">Open the live page ↗</a><a class="btn b1 sm" href="#output">Get the file ↓</a></div>
+</header>
+<div class="tabs"><button class="btn b1 sm" data-t="edit">✏️ Edit</button><button class="btn b2 sm" data-t="preview">👀 Preview</button></div>
+
+<div class="grid" id="grid" data-tab="edit">
+ <div class="edit" id="edit">
+  <div class="start">
+   <h3>1. What are you doing?</h3>
+   <p class="note" style="margin:0 0 8px"><b>Create a new event.</b> Pick a starter. Your live event is not touched.</p>
+   <div class="row" id="newBtns"></div>
+   <p class="note" style="margin:14px 0 8px"><b>Or change an event that already exists</b></p>
+   <div class="row"><select id="editSel" style="flex:1;margin:0"></select><button class="btn b2 sm" id="editBtn">Edit</button><label class="btn b2 sm" style="cursor:pointer">📂 Open a file<input type="file" id="fileIn" accept=".js,.txt" hidden></label></div>
+   <div class="mode" id="mode"></div>
+   <p class="note" id="startMsg">Your work saves on this device as you type.</p>
+  </div>
+  <h3 style="font-size:18px;margin:6px 0 10px">2. Fill in your event</h3>
+  <div id="form"></div>
+
+  <div class="out" id="output">
+   <h3>3. Get your file</h3>
+   <label class="f" style="color:#fff">Page name (used in the web address)<span style="color:#cfd5f5">Small letters, numbers and dashes only, e.g. tomi-birthday-2027</span><input id="pid"></label>
+   <p id="pidMsg"></p>
+   <div class="row"><button class="btn b1" id="dlBtn">⬇️ Download event file</button><button class="btn b3" id="cpBtn">📋 Copy the text</button></div>
+   <p>Then on GitHub: open the <code>events</code> folder → <b>Add file</b> → name it <code id="fname"></code> → paste → <b>Commit changes</b>. If it's an existing event, open its file, select all, paste over it, and commit.</p>
+   <textarea id="code" readonly></textarea>
+   <div id="step4"><h3 style="margin-top:16px">4. Make it the main page (new events only)</h3>
+   <p>Only for a <b>new</b> event you want the main link to show. Download this second file and upload it into the <code>events</code> folder too (it replaces the old list.js). Skip this when you're only editing.</p>
+   <div class="row"><button class="btn b1 sm" id="dlList">⬇️ Download list.js</button><button class="btn b3 sm" id="cpList">📋 Copy list.js</button></div></div>
+   <h3 style="margin-top:20px">5. Passcode for this setup page (optional)</h3>
+   <p>Stops guests from opening this page by accident. Type a new passcode, download list.js, and upload it into the <code>events</code> folder. Leave it empty and tick “No passcode” to remove it.</p>
+   <input type="password" id="newLock" placeholder="New passcode (at least 4 characters)" autocomplete="new-password" aria-label="New passcode">
+   <label class="chk" style="color:#fff"><input type="checkbox" id="noLock"> No passcode</label>
+   <div class="row" style="margin-top:10px"><button class="btn b1 sm" id="dlLock">⬇️ Download list.js with this passcode</button></div>
+   <p id="lockState"></p>
+  </div>
+ </div>
+ <div class="prev"><div class="bar"><button class="btn b2 sm" id="refresh">↻ Refresh</button></div><iframe id="pv" title="Preview of the event page"></iframe></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="events/list.js"></script>
+<script>
+(function(){
+const REG=window.EVENTS||{current:"",list:[],demos:[]};
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONS=['home','gift','tree','car','wave','bag','film','star','heart','music'];
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+/* ---------- blank event ---------- */
+const BLANK=()=>({title:"",titleAccent:"",year:new Date().getFullYear(),start:"",end:"",dateLabel:"",intro:"",heroImage:"",theme:{accent:"#ff7a59",gold:"#ffc94d",night:"#0f1a3a"},
+ form:{url:"",closesOn:""},feedbackFormUrl:"",links:{album:"",whatsapp:"",videoCall:"",beach:"",dance:""},
+ days:[],results:{responses:0,joining:[],votes:[],wishesTitle:"",wishes:[],feel:[],ideas:[]},
+ activities:[],wear:"",checklist:[],together:{image:"",title:"",text:"",cards:[]},storyboard:[],moments:[],faq:[]});
+
+/* ---------- what the form asks for ---------- */
+const SCHEMA=[
+ {t:"Basics",d:"Name, dates and the top of the page",open:true,f:[
+  ["title","Event name","text","e.g. Family & Friends, Tomi’s 30th"],["titleAccent","Highlighted word","text","Shown in gold under the name, e.g. Holiday, Birthday"],
+  ["start","First day","date"],["end","Last day","date"],["year","Year","number"],["dateLabel","Date as people should read it","text","e.g. 23 – 29 December 2026"],
+  ["intro","One-line welcome","textarea"],["heroImage","Top photo","photo","Upload a photo, or leave empty for a colour background."]]},
+ {t:"Colours",d:"Match the event’s mood",f:[["theme.accent","Main colour","color"],["theme.gold","Highlight colour","color"],["theme.night","Dark colour","color"]]},
+ {t:"Idea form",d:"Your Google Form for ideas or RSVPs",f:[["form.url","Google Form link","url","Paste the form’s share link"],["form.closesOn","Planning ends on","date","Before this date the form shows in full. After it, a small “Still have an idea?” button stays."],["feedbackFormUrl","Feedback form link (optional)","url","Shown after the event ends"]]},
+ {t:"Links",d:"Buttons for the album, WhatsApp and more",f:[["links.album","Shared photo album","url"],["links.whatsapp","WhatsApp group invite","url"],["links.videoCall","Video call link","url"],["links.beach","Location (Google Maps)","url"],["links.dance","Dance tutorial","url"]]},
+ {t:"The plan",d:"One card per day or stop",list:"days",add:"Add a day",blank:()=>({from:"",to:"",label:"",title:"",place:"",icon:"star",color:"#ff7a59",items:[]}),r:[
+  ["from","From","date"],["to","To","date","Same as From for one day"],["label","Short date label","text","e.g. 23 DEC or 26 – 27 DEC"],["title","Title","text"],["place","Place","text"],
+  ["icon","Icon","select",ICONS],["color","Colour","color"],["highlight","Make this card stand out","check"],["items","What happens","lines","One per line"]]},
+ {t:"Form results",d:"Counts from your form. Never names.",f:[
+  ["results.responses","How many people filled the form","number","0 hides the results"],["results.joining","Who’s joining","pairs","One per line: label | number"],
+  ["results.votes","Votes per activity","pairs","One per line: activity | number. Use the same names as your activities to rank them."],
+  ["results.feel","How people want it to feel","lines","One word per line. Repeats are counted."],["results.wishesTitle","Wishes heading","text","e.g. Christmas Day wishes"],["results.wishes","Wishes","lines","One per line"]],
+  list:"results.ideas",add:"Add an idea",blank:()=>({emoji:"💡",text:"",note:"",url:""}),r:[["emoji","Emoji","text"],["text","Idea","text"],["note","Small note","text"],["url","Link (optional)","url"]]},
+ {t:"Activities",d:"The fun parts",list:"activities",add:"Add an activity",blank:()=>({emoji:"🎉",title:"",text:"",bg:"linear-gradient(160deg,#7b4fd6,#3b2a7a)"}),r:[["emoji","Emoji","text"],["title","Name","text"],["text","One line about it","textarea"],["bg","Card colour","grad"]]},
+ {t:"Get ready",d:"Dress code, checklist and questions",f:[["wear","What to wear","textarea","You can use <b>bold</b>"],["checklist","Pack and bring","lines","One per line"]],
+  list:"faq",tuple:["q","a"],add:"Add a question",blank:()=>["",""],r:[["q","Question","text"],["a","Answer","textarea"]]},
+ {t:"Together cards",d:"Optional boxes: chip in, prayer, calls",f:[["together.title","Heading","text"],["together.text","Short text","textarea"],["together.image","Banner photo","photo"]],
+  list:"together.cards",add:"Add a card",blank:()=>({emoji:"🤝",title:"",text:"",items:[],pill:""}),r:[["emoji","Emoji","text"],["title","Title","text"],["text","Text","textarea"],["items","Points","lines","One per line"],["pill","Small label","text"],["style","Green card","check","green"],["callButton","Show the video call button","check"]]},
+ {t:"Memory storyboard",d:"Shots to capture",list:"storyboard",tuple:["title","text","icon","color","bg"],add:"Add a shot",blank:()=>["","","star","#ff7a59","#fff1ea"],r:[["title","Shot","text"],["text","What to film","textarea"],["icon","Icon","select",ICONS],["color","Icon colour","color"],["bg","Background","color"]]},
+ {t:"Album tiles",d:"Photo tiles linking to the album",list:"moments",add:"Add a tile",blank:()=>({label:"",photo:"",album:""}),r:[["label","Label","text"],["photo","Photo","photo"],["album","Its own album link (optional)","url"]]}
+];
+
+/* ---------- state ---------- */
+let cfg=BLANK(),pid="";
+const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const set=(o,p,v)=>{const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if(a[k]==null||typeof a[k]!=='object')a[k]={};a=a[k]});a[ks[ks.length-1]]=v};
+const fill=(b,o)=>{for(const k in b){if(o[k]===undefined)o[k]=b[k];else if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&typeof o[k]==='object')fill(b[k],o[k])}return o};
+const firstHex=s=>(String(s||'').match(/#[0-9a-f]{6}/i)||['#7b4fd6'])[0];
+const shade=(h,f)=>{const n=parseInt(h.slice(1),16);const c=[n>>16,n>>8&255,n&255].map(x=>Math.round(x*f));return '#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')};
+const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g,'').replace(/[\s_]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+
+function load(obj,id,msg){cfg=fill(BLANK(),JSON.parse(JSON.stringify(obj||{})));pid=id||slug(`${cfg.title} ${cfg.titleAccent} ${cfg.year}`);buildForm();update(true);if(msg)$('#startMsg').textContent=msg}
+
+/* ---------- inputs ---------- */
+function input(path,label,type,hint,val,opts){
+ const id='i'+Math.random().toString(36).slice(2,9);let el;
+ if(type==='check')return `<label class="chk"><input type="checkbox" data-p="${esc(path)}" data-ty="check" data-on="${esc(opts||'')}" ${val?'checked':''}> ${esc(label)}</label>`;
+ if(type==='textarea'||type==='lines'||type==='pairs'){const v=type==='lines'?(val||[]).join('\n'):type==='pairs'?(val||[]).map(x=>x.join(' | ')).join('\n'):(val||'');el=`<textarea id="${id}" data-p="${esc(path)}" data-ty="${type}">${esc(v)}</textarea>`}
+ else if(type==='photo'){const isData=/^data:/.test(val||''),show=val&&(isData||/^[\w.\/-]+\.(jpe?g|png|webp)$/i.test(val));
+  return `<div class="f" style="margin-top:12px"><b style="font-size:13px">${esc(label)}</b>${hint?`<span class="note" style="display:block;margin:0">${esc(hint)}</span>`:''}<div class="ph">${show?`<img src="${esc(val)}" alt="">`:''}${isData?`<span class="note" style="flex:1;margin:0">Uploaded photo ✓</span>`:`<input type="text" data-p="${esc(path)}" data-ty="text" value="${esc(val||'')}" placeholder="images/photo.jpg">`}<label class="btn b2 sm" style="cursor:pointer">📷 Upload<input type="file" accept="image/*" hidden data-up="${esc(path)}"></label>${val?`<button type="button" class="btn b2 sm" data-clr="${esc(path)}">Remove</button>`:''}</div></div>`}
+ else if(type==='select')el=`<select id="${id}" data-p="${esc(path)}" data-ty="text">${opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
+ else if(type==='grad')el=`<input type="color" id="${id}" data-p="${esc(path)}" data-ty="grad" value="${firstHex(val)}">`;
+ else if(type==='color')el=`<input type="color" id="${id}" data-p="${esc(path)}" data-ty="text" value="${/^#[0-9a-f]{6}$/i.test(val||'')?val:'#ff7a59'}">`;
+ else el=`<input type="${type==='url'?'url':type}" id="${id}" data-p="${esc(path)}" data-ty="${type==='number'?'number':'text'}" value="${esc(val==null?'':val)}" ${type==='url'?'placeholder="https://…"':''}>`;
+ return `<label class="f" for="${id}">${esc(label)}${hint?`<span>${esc(hint)}</span>`:''}${el}</label>`}
+function rowVal(item,sec,k,i){return sec.tuple?item[sec.tuple.indexOf(k)]:item[k]}
+function buildForm(){
+ const open=[...document.querySelectorAll('details.sec')].map(d=>d.open);
+ $('#form').innerHTML=SCHEMA.map((s,si)=>{
+  const fields=(s.f||[]).map(([p,l,t,h])=>input(p,l,t,h,get(cfg,p))).join('');
+  let list='';if(s.list){const arr=get(cfg,s.list)||[];
+   list=arr.map((it,i)=>`<div class="item">${s.r.map(([k,l,t,h])=>input(`${s.list}#${i}#${k}`,l,t,t==='check'?'':h,rowVal(it,s,k,i),t==='select'?h:(t==='check'?h:undefined))).join('')}<div class="tools"><button data-mv="${si}:${i}:-1">↑</button><button data-mv="${si}:${i}:1">↓</button><button class="x" data-rm="${si}:${i}">Remove</button></div></div>`).join('')+`<button class="btn b2 sm add" data-add="${si}">＋ ${esc(s.add)}</button>`}
+  return `<details class="sec" ${(open.length?open[si]:s.open)?'open':''}><summary><div>${esc(s.t)}<small>${esc(s.d)}</small></div></summary><div class="body">${fields}${list}</div></details>`}).join('');
+}
+/* select needs its options; fix the call for selects in rows */
+const _input=input;input=function(path,label,type,hint,val,opts){if(type==='select'&&!Array.isArray(opts))opts=Array.isArray(hint)?hint:ICONS,hint='';return _input(path,label,type,typeof hint==='string'?hint:'',val,opts)};
+
+function readEl(el){const ty=el.dataset.ty,v=el.type==='checkbox'?el.checked:el.value;
+ if(ty==='check')return el.dataset.on?(v?el.dataset.on:undefined):(v||undefined);
+ if(ty==='number')return v===''?0:Number(v);
+ if(ty==='lines')return v.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(ty==='pairs')return v.split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(x=>x[0]).map(x=>[x[0],Number(x[1])||0]);
+ if(ty==='grad')return `linear-gradient(160deg,${v},${shade(v,.55)})`;
+ return v}
+function assign(p,v){
+ if(p.includes('#')){const [lp,i,k]=p.split('#'),sec=SCHEMA.find(s=>s.list===lp),arr=get(cfg,lp),it=arr[+i];
+  if(sec.tuple)it[sec.tuple.indexOf(k)]=v;else{if(v===undefined)delete it[k];else it[k]=v}
+  if(lp==='days'&&k==='from'&&!it.to)it.to=v}
+ else{set(cfg,p,v);if(p==='start'&&v&&!cfg.year)cfg.year=+v.slice(0,4)}
+ if((p==='title'||p==='titleAccent'||p==='year')&&!pidTouched)pid=slug(`${cfg.title} ${cfg.titleAccent} ${cfg.year}`)}
+$('#form').addEventListener('input',e=>{const el=e.target;if(!el.dataset.p)return;assign(el.dataset.p,readEl(el));update()});
+/* photo upload: shrink the photo and keep it inside the event file */
+function shrink(file,max){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.74))};im.src=r.result};r.readAsDataURL(file)})}
+$('#form').addEventListener('change',async e=>{const el=e.target;if(!el.dataset.up||!el.files[0])return;const p=el.dataset.up;
+ try{toast('Adding photo…');const big=/heroImage|together\.image/.test(p);assign(p,await shrink(el.files[0],big?1600:900));buildForm();update();toast('Photo added')}catch(err){toast('That file could not be read as a photo')}});
+$('#form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.clr){assign(b.dataset.clr,'');buildForm();update();return}
+ if(b.dataset.add){const s=SCHEMA[+b.dataset.add];let arr=get(cfg,s.list);if(!arr){arr=[];set(cfg,s.list,arr)}arr.push(s.blank());buildForm();update()}
+ if(b.dataset.rm){const [si,i]=b.dataset.rm.split(':').map(Number),s=SCHEMA[si];get(cfg,s.list).splice(i,1);buildForm();update()}
+ if(b.dataset.mv){const [si,i,d]=b.dataset.mv.split(':').map(Number),arr=get(cfg,SCHEMA[si].list),j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];buildForm();update()}});
+
+/* ---------- output ---------- */
+let pidTouched=false;
+$('#pid').addEventListener('input',e=>{pidTouched=true;pid=slug(e.target.value);update()});
+function fileText(){return `/* =====================================================================\n   ${(cfg.title+' '+cfg.titleAccent+' '+cfg.year).trim()}\n   Made with the event setup page. You can edit it here or in setup.html.\n   ===================================================================== */\nwindow.EVENT = ${JSON.stringify(cfg,null,2)};\n`}
+function listText(){const L=JSON.parse(JSON.stringify(REG));L.list=(L.list||[]).filter(x=>x.id!==pid);L.list.unshift({id:pid,name:(cfg.title+' '+(cfg.titleAccent||'')+' '+(cfg.year||'')).replace(/\s+/g,' ').trim(),dates:cfg.dateLabel||''});L.current=pid;
+ return `/* =====================================================================\n   YOUR EVENTS\n   - "current" is the event the main link opens.\n   - Any event opens with:  yoursite/?event=its-id\n   ===================================================================== */\nwindow.EVENTS = ${JSON.stringify(L,null,2)};\n`}
+function check(){const m=[];if(!cfg.title)m.push('Add an event name.');if(!cfg.start||!cfg.end)m.push('Add the first and last day.');else if(cfg.end<cfg.start)m.push('The last day is before the first day.');
+ (cfg.days||[]).forEach((d,i)=>{if(!d.from||!d.to)m.push(`Plan card ${i+1} needs its dates.`)});
+ const bad=[];const walk=(o,p)=>{if(typeof o==='string'){if(/url|album|whatsapp|videoCall|beach|dance/i.test(p)&&o&&!/^https:\/\//.test(o))bad.push(p)}else if(o&&typeof o==='object')for(const k in o)walk(o[k],p+'.'+k)};walk(cfg,'');
+ if(bad.length)m.push('Links must start with https://');if(!/^[a-z0-9-]+$/.test(pid))m.push('Give the page a name.');return m}
+let tm;function update(now){
+ $('#pid').value=pid;$('#fname').textContent=`${pid||'your-event'}.js`;$('#code').value=fileText();
+ const m=check();$('#pidMsg').innerHTML=m.length?`<span class="err">Before you download: ${m.map(esc).join(' ')}</span>`:'Everything looks ready.';
+ try{localStorage.setItem('event-setup-draft',JSON.stringify({cfg,pid}))}catch(e){}
+ clearTimeout(tm);tm=setTimeout(preview,now?0:700)}
+
+/* ---------- preview ---------- */
+let ready=false,pending=0;const pv=$('#pv');
+window.addEventListener('message',e=>{if(e.source!==pv.contentWindow||!e.data||e.data.type!=='preview-ready')return;pv.contentWindow.postMessage({type:'event-preview',event:JSON.parse(JSON.stringify(cfg)),scroll:pending},'*')});
+function preview(){if(!cfg.start||!cfg.end){pv.srcdoc='<p style="font:16px system-ui;padding:40px;color:#5e6678">Add an event name and the first and last day to see the page.</p>';return}
+ try{pending=pv.contentWindow&&pv.contentWindow.scrollY||0}catch(e){pending=0}pv.removeAttribute('srcdoc');pv.src='index.html?preview=1&t='+Date.now()}
+$('#refresh').onclick=preview;
+
+/* ---------- save / copy ---------- */
+async function save(name,text){const m=check();if(name.endsWith('.js')&&m.length&&!confirm('Some things are missing:\n\n'+m.join('\n')+'\n\nDownload anyway?'))return;
+ try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name+'.txt',data:text});toast('Saved. Remove “.txt” from the name before uploading.');return}}}catch(e){if(e&&e.code==='declined')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/javascript'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloaded '+name)}
+async function copy(text,ta){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){if(ta){ta.focus();ta.select();toast('Press Ctrl+C (or Copy) to copy')}}}
+$('#dlBtn').onclick=()=>save(`${pid||'event'}.js`,fileText());$('#cpBtn').onclick=()=>copy(fileText(),$('#code'));
+$('#dlList').onclick=()=>save('list.js',listText());$('#cpList').onclick=()=>copy(listText());
+
+/* ---------- new or edit ---------- */
+let mode='new';
+function setMode(m,label){mode=m;const el=$('#mode');el.className='mode '+m;el.textContent=m==='new'?`✨ New event: ${label}. Your live event stays as it is.`:`✏️ Editing: ${label}. Changes replace this event’s file when you upload it.`}
+function evalEvent(txt){const w={};new Function('window',String(txt))(w);if(!w.EVENT)throw new Error('no EVENT');return w.EVENT}
+async function fetchEvent(id){const r=await fetch(`events/${id}.js`);if(!r.ok)throw 0;return evalEvent(await r.text())}
+function fresh(ev){/* a new event from a starter: keep the layout, clear results and photos that belong to the old event */
+ ev=JSON.parse(JSON.stringify(ev));ev.results={responses:0,joining:[],votes:[],wishesTitle:(ev.results||{}).wishesTitle||'',wishes:[],feel:[],ideas:[]};
+ ev.links={album:"",whatsapp:"",videoCall:"",beach:"",dance:""};ev.form={url:"",closesOn:""};ev.feedbackFormUrl="";return ev}
+const NEW=[{id:'',name:'Blank',emoji:'📄'},{id:'demo-birthday',name:'Birthday',emoji:'🎂'},{id:'demo-wedding',name:'Wedding',emoji:'💍'},{id:'demo-church',name:'Church / community',emoji:'🙏'}]
+ .concat((REG.list||[]).map(x=>({id:x.id,name:'Copy of '+x.name,emoji:'📋'})));
+$('#newBtns').innerHTML=NEW.map((n,i)=>`<button class="btn b1 sm" data-new="${i}">${n.emoji} ${esc(n.name)}</button>`).join('');
+$('#newBtns').onclick=async e=>{const b=e.target.closest('[data-new]');if(!b)return;const n=NEW[+b.dataset.new];
+ if(mode==='new'&&cfg.title&&!confirm('Start a new event? What you have typed here will be cleared.'))return;
+ try{const ev=n.id?fresh(await fetchEvent(n.id)):BLANK();pidTouched=false;load(ev,'',`Started from: ${n.name}. Change the details below.`);setMode('new',pid||'untitled')}catch(err){$('#startMsg').innerHTML='<span class="err">Could not load that starter.</span>'}};
+$('#editSel').innerHTML=(REG.list||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+$('#editBtn').onclick=async()=>{const id=$('#editSel').value;if(!id)return;try{const ev=await fetchEvent(id);pidTouched=true;load(ev,id,'');setMode('edit',id)}catch(err){$('#startMsg').innerHTML='<span class="err">Could not load that event.</span>'}};
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const ev=evalEvent(await f.text()),id=slug(f.name.replace(/\.(js|txt)$/g,''));pidTouched=true;load(ev,id,`Opened ${f.name}.`);setMode('edit',id)}catch(err){$('#startMsg').innerHTML='<span class="err">That file isn’t an event file.</span>'}e.target.value=''};
+const _upd=update;update=function(now){_upd(now);if(mode==='new')setMode('new',pid||'untitled');try{localStorage.setItem('event-setup-draft',JSON.stringify({cfg,pid,mode}))}catch(e){}};
+
+/* ---------- passcode lock ---------- */
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const LOCK=REG.lock||'';let unlocked=false;try{unlocked=sessionStorage.getItem('setup-unlocked')===LOCK}catch(e){}
+if(LOCK&&!unlocked&&window.crypto&&crypto.subtle){$('#lock').hidden=false;setTimeout(()=>$('#lockIn').focus(),50)}
+$('#lockForm').onsubmit=async e=>{e.preventDefault();if(await sha($('#lockIn').value)===LOCK){$('#lock').hidden=true;try{sessionStorage.setItem('setup-unlocked',LOCK)}catch(err){}}else{$('#lockErr').textContent='That passcode isn’t right.';$('#lockIn').select()}};
+$('#lockState').textContent=LOCK?'This setup page has a passcode now.':'This setup page has no passcode yet.';
+$('#dlLock').onclick=async()=>{const none=$('#noLock').checked,pw=$('#newLock').value;
+ if(!none&&pw.length<4){toast('Use at least 4 characters');return}
+ const L=JSON.parse(JSON.stringify(REG));L.lock=none?'':await sha(pw);
+ const txt=`/* =====================================================================\n   YOUR EVENTS\n   - "current" is the event the main link opens.\n   - "lock" is the setup page passcode (stored scrambled). Change it from the setup page.\n   ===================================================================== */\nwindow.EVENTS = ${JSON.stringify(L,null,2)};\n`;
+ save('list.js',txt)};
+
+/* ---------- install as an app ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(isIOS&&!standalone&&location.protocol==='https:')$('#installBtn').hidden=false;
+$('#installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').hidden=true}else if(isIOS)toast('Tap Share, then “Add to Home Screen”')};
+
+/* tabs on phones */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{$('#grid').dataset.tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.className='btn sm '+(x===b?'b1':'b2'));if(b.dataset.t==='preview')preview()});
+
+/* first load: draft, else current event */
+let draft=null;try{draft=JSON.parse(localStorage.getItem('event-setup-draft')||'null')}catch(e){}
+if(draft&&draft.cfg){pidTouched=true;mode=draft.mode||'new';load(draft.cfg,draft.pid,'Picked up where you left off.');setMode(mode,draft.pid||'untitled')}
+else{load(BLANK(),'','Pick a starter above, or edit an existing event.');setMode('new','untitled')}
+})();
+</script>
+</body></html>
